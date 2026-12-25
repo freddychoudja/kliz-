@@ -19,3 +19,17 @@ htmlcov/
 # Virtual environments
 .venv/
 venv/
+
+# Website (Next.js)
+website/node_modules/
+website/.next/
+website/out/
+website/next-env.d.ts
+website/tsconfig.tsbuildinfo
+# Copied from docs/ before each build (website/scripts/sync-public.mjs)
+website/public/brand/
+website/public/media/
+website/public/assets/
+website/public/guide.html
+website/public/styles.css
+website/public/app.js
