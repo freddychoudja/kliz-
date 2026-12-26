@@ -7,6 +7,7 @@ The project follows semantic versioning.
 
 ### Changed
 
+- IndexNow now treats HTTP 408 as retryable, matching the Google providers.
 - Packaging metadata now requires `setuptools>=77` for PEP 639 license metadata, declares `LICENSE` as a license file, and advertises typed-package support. The redundant `wheel` build requirement is removed.
 
 ### Fixed

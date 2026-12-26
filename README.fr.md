@@ -89,7 +89,7 @@ propre résultat d'échec au lieu de faire échouer tout le lot ;
 dont le champ `urls` indique les URL couvertes par chaque résultat.
 
 Le retry intégré est **désactivé par défaut** (`max_attempts=1`). Activez-le
-pour les échecs temporaires (HTTP 429, 5xx, erreurs réseau) :
+pour les échecs temporaires (HTTP 408, 429, 5xx, erreurs réseau) :
 
 ```python
 indexer = Kliz(
@@ -104,12 +104,16 @@ Si le serveur envoie `Retry-After`, kliz attend exactement ce délai ; sinon il
 applique un backoff exponentiel (1 s, 2 s, 4 s... plus jusqu'à 25 % de jitter
 aléatoire) plafonné à `max_delay`. Si le serveur demande d'attendre plus que
 `max_delay`, ou si la prochaine attente dépasserait `deadline`, kliz s'arrête et
-renvoie l'échec avec `retryable=True`, `retry_after` et `attempts`, pour qu'une
-file de tâches puisse le replanifier. En ligne de commande, utilisez
+renvoie `retryable=True` et le nombre de tentatives (`attempts`). Sans indication
+valide du serveur, `retry_after` reste à `None`, même si le délai empêche la prochaine
+tentative. La file de tâches doit alors choisir sa propre durée d'attente.
+
+En ligne de commande, utilisez
 `--max-attempts` (ou `KLIZ_MAX_ATTEMPTS`) ; la GitHub Action fait 3 tentatives
 par défaut. `GoogleProvider` et `GoogleSearchConsoleProvider` réessaient aussi
-en interne (`num_retries=2`) ; passez `num_retries=0` pour ne compter que sur le
-retry de Kliz.
+en interne (`num_retries=2` par défaut). La limite `deadline` régit les attentes
+entre les tentatives de kliz. Elle ne peut interrompre un appel en cours ni limiter
+les tentatives internes de Google. Pour les désactiver, passez `num_retries=0`.
 
 `notify_all` continue d'appeler les autres fournisseurs lorsqu'un fournisseur
 échoue. Son statut vaut alors `False`. Un appel direct à `provider.notify(url)`
@@ -245,7 +249,7 @@ provider.notify_many(
 ```
 
 IndexNow accepte jusqu'à 10 000 URL par requête. `kliz` classe les erreurs
-`429` et `5xx` comme retentables.
+`408`, `429` et `5xx` comme retentables.
 
 ### Google
 

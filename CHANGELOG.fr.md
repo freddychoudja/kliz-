@@ -7,6 +7,7 @@ Le projet suit le versionnage sémantique.
 
 ### Modifié
 
+- IndexNow permet de réessayer après une réponse HTTP 408, comme les fournisseurs Google.
 - Les métadonnées de packaging requièrent désormais `setuptools>=77` pour PEP 639, déclarent `LICENSE` comme fichier de licence et indiquent la prise en charge du typage. La dépendance de build redondante `wheel` est supprimée.
 
 ### Corrigé

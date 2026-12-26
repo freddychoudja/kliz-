@@ -104,7 +104,7 @@ class IndexNowProvider(BatchProvider):
             raise ProviderError(
                 f"key file {shown} returned HTTP {status_code}",
                 provider=self.name,
-                retryable=status_code == 429 or status_code >= 500,
+                retryable=status_code in {408, 429} or status_code >= 500,
                 status_code=status_code,
             )
 
