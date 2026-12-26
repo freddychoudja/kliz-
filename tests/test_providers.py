@@ -59,7 +59,7 @@ def test_indexnow_provider_submits_multiple_urls() -> None:
 
 @pytest.mark.parametrize(
     ("status_code", "retryable"),
-    [(400, False), (403, False), (422, False), (429, True), (500, True)],
+    [(400, False), (403, False), (422, False), (408, True), (429, True), (500, True)],
 )
 def test_indexnow_provider_classifies_http_errors(
     status_code: int,
@@ -340,7 +340,7 @@ def test_google_provider_publishes_url_updated(
 
 @pytest.mark.parametrize(
     ("status_code", "retryable"),
-    [(400, False), (403, False), (429, True), (500, True)],
+    [(400, False), (403, False), (408, True), (429, True), (500, True)],
 )
 def test_google_provider_classifies_api_errors(
     google_client_mocks: dict[str, Mock],
@@ -535,7 +535,7 @@ def test_indexnow_verify_key_rejects_redirects() -> None:
 
 
 @pytest.mark.parametrize(
-    ("status_code", "retryable"), [(404, False), (429, True), (503, True)]
+    ("status_code", "retryable"), [(404, False), (408, True), (429, True), (503, True)]
 )
 def test_indexnow_verify_key_reports_http_errors(
     status_code: int, retryable: bool

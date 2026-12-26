@@ -111,7 +111,7 @@ def raise_for_indexing_status(
     if response.status_code in accepted:
         return True
 
-    retryable = response.status_code == 429 or response.status_code >= 500
+    retryable = response.status_code in {408, 429} or response.status_code >= 500
     raise ProviderError(
         f"{provider} rejected the notification with HTTP {response.status_code}",
         provider=provider,

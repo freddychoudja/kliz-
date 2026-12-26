@@ -275,7 +275,7 @@ each file is capped at 50 MB, as in the sitemap protocol.
 
 ### Retries
 
-Retry is off by default (`max_attempts=1`). When enabled, temporary failures (HTTP 429, 5xx,
+Retry is off by default (`max_attempts=1`). When enabled, temporary failures (HTTP 408, 429, 5xx,
 network errors) wait for the server's `Retry-After` if it sent one, otherwise for an
 exponential backoff (1 s, 2 s, 4 s, plus up to 25 % jitter) capped by `max_delay`.
 
@@ -284,9 +284,13 @@ Kliz(providers, max_attempts=3, max_delay=60.0, deadline=120.0)
 ```
 
 If the server asks to wait longer than `max_delay`, or the next wait would overrun
-`deadline`, kliz stops and returns the failure with `retryable=True`, `retry_after` and
-`attempts`, so a task queue can reschedule it. The Google providers also retry internally
-(`num_retries=2`); set `num_retries=0` to rely on kliz alone.
+`deadline`, kliz stops with `retryable=True` and reports the number of `attempts`.
+`retry_after` stays `None` if the server supplied no valid hint, even when the
+deadline prevented a backoff. In that case a task queue must choose its own delay.
+
+The deadline limits waits between kliz attempts. It cannot interrupt a provider call
+or cap Google's internal retries (`num_retries=2` by default). Set `num_retries=0`
+to rely on kliz alone.
 
 ### URL rules
 
@@ -346,8 +350,8 @@ the same host, under the key file's directory. `IndexNowProvider.generate_key()`
 key and `provider.verify_key(site_url)` checks the published file without following
 redirects. It reports missing files, redirects, wrong keys, and sites that answer `200` with
 an HTML page for unknown paths, a common trap with single-page apps on Vercel or Netlify. The
-provider keeps one `requests.Session` (inject your own with `session=`) and classifies `429`
-and `5xx` responses as retryable.
+provider keeps one `requests.Session` (inject your own with `session=`) and classifies `408`,
+`429` and `5xx` responses as retryable.
 
 ### Google Search Console (any site)
 

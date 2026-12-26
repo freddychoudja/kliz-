@@ -551,6 +551,21 @@ def test_jitter_comes_from_the_injected_rng() -> None:
     assert delays(42) != delays(43)
 
 
+def test_deadline_does_not_report_local_backoff_as_retry_after() -> None:
+    sleeper = RecordingSleep()
+    provider = RetryAfterProvider(failures=1, retry_after=None)
+    indexer = Kliz(
+        [provider], max_attempts=2, deadline=0.5, sleep=sleeper, clock=lambda: 0.0
+    )
+
+    result = indexer.notify_all_detailed("https://example.com")["RetryAfterProvider"]
+
+    assert result.retryable is True
+    assert result.retry_after is None
+    assert result.attempts == 1
+    assert sleeper.delays == []
+
+
 def test_deadline_stops_retrying_before_overrunning() -> None:
     now = [0.0]
     sleeper_delays: list[float] = []
