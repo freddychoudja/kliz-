@@ -581,9 +581,20 @@ l'application qui l'utilise :
   applicatif aux résultats `retryable=True` ;
 - placez les échecs définitifs dans une dead-letter queue ;
 - mesurez latence, taux de succès, codes HTTP et quotas par provider ;
-- ne partagez pas une même instance `GoogleProvider` entre plusieurs threads ;
+- créez une instance de `Kliz` avec ses propres fournisseurs par thread ;
 - conservez un sitemap à jour : une notification ne garantit jamais
   l'indexation.
+
+### Utilisation dans plusieurs threads
+
+Créez une instance de `Kliz` et de nouveaux fournisseurs pour chaque thread.
+Si vous passez une `requests.Session` à `IndexNowProvider`, créez aussi une
+session par thread. Les fournisseurs Google créent leur client HTTP au premier
+appel. Chaque client doit être utilisé par un seul thread à la fois.
+
+Si vous partagez une instance de `Kliz` ou d'un fournisseur, protégez tous ses
+appels avec le même verrou, y compris les appels directs au fournisseur. Une
+fois les threads terminés, gardez ce verrou pendant la fermeture.
 
 ## Publication
 
