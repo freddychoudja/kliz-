@@ -288,6 +288,17 @@ If the server asks to wait longer than `max_delay`, or the next wait would overr
 `attempts`, so a task queue can reschedule it. The Google providers also retry internally
 (`num_retries=2`); set `num_retries=0` to rely on kliz alone.
 
+### Thread safety
+
+Create one `Kliz` and a fresh set of providers per worker thread. If you pass
+a `requests.Session` to `IndexNowProvider`, give each thread its own session
+too. The Google providers create their HTTP clients on the first call, and
+those clients should only be used by one thread at a time.
+
+If you share a `Kliz` or provider instance, use the same lock for all calls
+that use it, including direct calls to a shared provider. Close it under that
+lock once the workers have finished.
+
 ### URL rules
 
 Every URL is checked before it is sent: `http` or `https` with a host, no credentials, no
@@ -389,8 +400,8 @@ GoogleProvider("/run/secrets/google-service-account.json").notify(
 ```
 
 Both Google providers read the service account file lazily, on the first notification;
-configuration errors are reported as non-retryable and recover once the file is fixed. Do
-not share one instance between threads.
+configuration errors are reported as non-retryable and recover once the file is fixed.
+See [Thread safety](#thread-safety) for use from multiple threads.
 
 ### Your own provider
 

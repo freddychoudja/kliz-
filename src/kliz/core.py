@@ -36,6 +36,10 @@ class Kliz:
     ``on_retry`` with a :class:`RetryEvent` before each wait, e.g. to feed
     metrics. Exceptions raised by these hooks are logged, never propagated.
     Outcomes are also logged on the ``kliz`` logger.
+
+    Create one ``Kliz`` and a fresh set of providers per thread. If threads
+    share an instance, use the same lock for calls to it and its providers,
+    including ``close()``.
     """
 
     def __init__(
